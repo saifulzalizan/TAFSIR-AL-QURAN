@@ -1,21 +1,28 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 import sqlite3
 import os
 
 app = FastAPI()
 
-# Fungsi untuk mencari data dalam SQLite
+# --- TAMBAHAN BARU: Kunci Keselamatan CORS ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Membenarkan semua laman web akses API ini
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 def cari_tafsir_db(key_ayat: str):
-    # Nama fail mesti sama dengan yang anda muat naik ke GitHub
     db_path = 'tafsir.db' 
-    
     if not os.path.exists(db_path):
         return None
         
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     
-    # Mencari teks berdasarkan ayah_key (Contoh: "1:1")
+    # Guna table 'tafsir' dan column 'text'
     query = "SELECT text FROM tafsir WHERE ayah_key = ?"
     cursor.execute(query, (key_ayat,))
     
